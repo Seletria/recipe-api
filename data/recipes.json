@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "name": "Menemen",
+    "category": "Kahvaltı",
+    "duration": 20,
+    "difficulty": "easy",
+    "ingredients": [
+      "2 yemek kaşığı zeytinyağı",
+      "2 adet yeşil biber",
+      "2 adet domates",
+      "3 adet yumurta",
+      "Tuz",
+      "Karabiber"
+    ],
+    "createdAt": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": 2,
+    "name": "Fırında Tavuk",
+    "category": "Ana Yemek",
+    "duration": 60,
+    "difficulty": "medium",
+    "ingredients": [
+      "4 adet tavuk but",
+      "2 yemek kaşığı zeytinyağı",
+      "1 yemek kaşığı yoğurt",
+      "2 diş sarımsak",
+      "1 tatlı kaşığı kırmızı toz biber",
+      "Tuz",
+      "Karabiber"
+    ],
+    "createdAt": "2026-12-13T00:00:00Z"
+  }
+]
