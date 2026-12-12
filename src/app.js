@@ -6,13 +6,13 @@ app.use(express.json());
 // app.use(logger);
 
 app.get('/', (req, res) => {
-  res.json({ mesaj: 'Recipy api is running' });
+  res.json({ message: 'Recipe api is running' });
 });
 
 app.use('/recipes', recipesRouter);
 
 app.use((req, res) => {
-  res.status(404).json({ hata: 'Route bulunamadı' });
+  res.status(404).json({ error: 'Route not found' });
 });
 
 module.exports = app;
