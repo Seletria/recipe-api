@@ -1,6 +1,6 @@
 const express = require('express');
 const { readRecipes, writeRecipes } = require('../utils/file');
-
+const validateRecipes = require('../middleware/validation');
 const router = express.Router();
 
 router.get('/', (req, res) => {
@@ -21,17 +21,17 @@ router.get('/:id', (req, res) => {
   res.json(recipe);
 });
 
-router.post('/', (req, res) => {
+router.post('/', validateRecipe, (req, res) => {
   const { name, category, duration, difficulty, ingredients } = req.body;
   const recipes = readRecipes();
 
   const newRecipe = {
     id: recipes.length > 0 ? Math.max(...recipes.map((r) => r.id)) + 1 : 1,
-    name,
-    category,
+    name: name.trim(),
+    category: category.trim(),
     duration,
     difficulty,
-    ingredients,
+    ingredients: ingredients.map((i) => i.trim()),
     createdAt: new Date().toISOString(),
   }
 
