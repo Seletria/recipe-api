@@ -3,9 +3,12 @@ const logger = (req, res, next) => {
 
   res.on('finish', () => {
     const duration = Date.now() - startTime;
-    const colour = res.statusCode < 400 ? '\x1b[32m' : '\x1b[31m';
+    const isError = res.statusCode >= 400;
+    const colour = isError ? '\x1b[31m' : '\x1b[32m';
+    const label = isError ? 'ERROR' : 'OK';
+
     console.log(
-      `${colour}[ERROR] ${res.statusCode}\x1b[0m`,
+      `${colour}[${label}] ${res.statusCode}\x1b[0m`,
       req.method.padEnd(7),
       req.originalUrl.padEnd(25),
       `${duration}ms`
