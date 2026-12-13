@@ -3,12 +3,38 @@ const { readRecipes, writeRecipes } = require('../utils/file');
 const validateRecipe = require('../middleware/validation');
 const router = express.Router();
 
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 100;
+
 function normalize(text) {
   return String(text).toLocaleLowerCase('tr-TR').trim();
 }
 
+function parsePagination(query) {
+  const page = query.page === undefined ? DEFAULT_PAGE : Number(query.page);
+  const limit = query.limit === undefined ? DEFAULT_LIMIT : Number(query.limit);
+  const errors = [];
+
+  if (!Number.isInteger(page) || page < 1) {
+    errors.push('page must be a positive integer');
+  }
+
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) {
+    errors.push(`limit must be an integer between 1 and ${MAX_LIMIT}`);
+  }
+
+  return { page, limit, errors };
+}
+
 router.get('/', (req, res) => {
   const { category, difficulty, ingredient, search } = req.query;
+  const { page, limit, errors } = parsePagination(req.query);
+
+  if (errors.length > 0) {
+    return res.status(400).json({ error: 'Validation failed', details: errors });
+  }
+
   let recipes = readRecipes();
 
   if (category) {
@@ -29,7 +55,12 @@ router.get('/', (req, res) => {
     recipes = recipes.filter((r) => normalize(r.name).includes(term));
   }
 
-  res.json(recipes);
+  const total = recipes.length;
+  const totalPages = Math.ceil(total / limit);
+  const start = (page - 1) * limit;
+  const data = recipes.slice(start, start + limit);
+
+  res.json({ data, meta: { page, limit, total, totalPages } });
 });
 
 router.get('/:id', (req, res) => {
