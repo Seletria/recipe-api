@@ -1,6 +1,6 @@
 const express = require('express');
 const { readRecipes, writeRecipes } = require('../utils/file');
-const validateRecipes = require('../middleware/validation');
+const validateRecipe = require('../middleware/validation');
 const router = express.Router();
 
 router.get('/', (req, res) => {
