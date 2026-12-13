@@ -31,5 +31,23 @@
       "Karabiber"
     ],
     "createdAt": "2026-12-13T00:00:00Z"
-  }
+  },
+  {
+  "id": 3,
+  "name": "İçli Köfte",
+  "category": "Ana Yemek",
+  "duration": 120,
+  "difficulty": "hard",
+  "ingredients": ["1 su bardağı ince bulgur", "250 gr kıyma", "1 adet soğan", "Tuz"],
+  "createdAt": "2026-12-13T00:00:00Z"
+},
+{
+  "id": 4,
+  "name": "Mercimek Çorbası",
+  "category": "Çorba",
+  "duration": 40,
+  "difficulty": "easy",
+  "ingredients": ["1 su bardağı kırmızı mercimek", "1 adet soğan", "1 adet havuç", "1 yemek kaşığı tereyağı", "Tuz"],
+  "createdAt": "2026-12-13T00:00:00Z"
+}
 ]

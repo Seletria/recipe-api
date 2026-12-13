@@ -3,8 +3,32 @@ const { readRecipes, writeRecipes } = require('../utils/file');
 const validateRecipe = require('../middleware/validation');
 const router = express.Router();
 
+function normalize(text) {
+  return String(text).toLocaleLowerCase('tr-TR').trim();
+}
+
 router.get('/', (req, res) => {
-  const recipes = readRecipes();
+  const { category, difficulty, ingredient, search } = req.query;
+  let recipes = readRecipes();
+
+  if (category) {
+    recipes = recipes.filter((r) => normalize(r.category) === normalize(category));
+  }
+
+  if (difficulty) {
+    recipes = recipes.filter((r) => r.difficulty === String(difficulty).toLowerCase());
+  }
+
+  if (ingredient) {
+    const term = normalize(ingredient);
+    recipes = recipes.filter((r) => r.ingredients.some((i) => normalize(i).includes(term)));
+  }
+
+  if (search) {
+    const term = normalize(search);
+    recipes = recipes.filter((r) => normalize(r.name).includes(term));
+  }
+
   res.json(recipes);
 });
 
