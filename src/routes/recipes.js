@@ -66,6 +66,21 @@ router.put('/:id', validateRecipe, (req, res) => {
   writeRecipes(recipes);
 
   res.json(updateRecipe);
-})
+});
+
+router.delete('/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const recipes = readRecipes();
+  const index = recipes.findIndex((r) => r.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: 'Recipe not found' });
+  }
+
+  recipes.splice(index, 1);
+  writeRecipes(recipes);
+
+  res.status(204).send();
+});
 
 module.exports = router;
