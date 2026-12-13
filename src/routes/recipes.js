@@ -1,5 +1,5 @@
 const express = require('express');
-const { readRecipes } = require('../utils/file');
+const { readRecipes, writeRecipes } = require('../utils/file');
 
 const router = express.Router();
 
@@ -20,5 +20,25 @@ router.get('/:id', (req, res) => {
 
   res.json(recipe);
 });
+
+router.post('/', (req, res) => {
+  const { name, category, duration, difficulty, ingredients } = req.body;
+  const recipes = readRecipes();
+
+  const newRecipe = {
+    id: recipes.length > 0 ? Math.max(...recipes.map((r) => r.id)) + 1 : 1,
+    name,
+    category,
+    duration,
+    difficulty,
+    ingredients,
+    createdAt: new Date().toISOString(),
+  }
+
+  recipes.push(newRecipe);
+  writeRecipes(recipes);
+
+  res.status(201).json(newRecipe);
+})
 
 module.exports = router;
