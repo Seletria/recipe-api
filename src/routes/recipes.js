@@ -39,6 +39,33 @@ router.post('/', validateRecipe, (req, res) => {
   writeRecipes(recipes);
 
   res.status(201).json(newRecipe);
+});
+
+router.put('/:id', validateRecipe, (req, res) => {
+  const id = Number(req.params.id);
+  const recipes = readRecipes();
+  const index = recipes.findIndex((r) => r.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: 'Recipe not found' });
+  }
+
+  const { name, category, duration, difficulty, ingredients } = req.body;
+
+  const updateRecipe = {
+    ...recipes[index],
+    name: name.trim(),
+    category: category.trim(),
+    duration,
+    difficulty,
+    ingredients: ingredients.map((i) => i.trim()),
+    updatedAt: new Date().toISOString(),
+  }
+
+  recipes[index] = updateRecipe;
+  writeRecipes(recipes);
+
+  res.json(updateRecipe);
 })
 
 module.exports = router;
