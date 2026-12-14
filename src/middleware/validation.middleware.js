@@ -33,10 +33,38 @@ function validateRecipe(req, res, next) {
 
   if (!Array.isArray(ingredients) || ingredients.length === 0) {
     errors.push('ingredients must be a non-empty array');
-  } else if (
-    ingredients.some((i) => typeof i !== 'string' || i.trim().length < INGREDIENT_MIN)
-  ) {
-    errors.push(`each ingredient must be a string of at least ${INGREDIENT_MIN} characters`);
+  } else {
+    ingredients.forEach((ingredient, index) => {
+      const label = `ingredients[${index}]`;
+
+      if (ingredient === null || typeof ingredient !== 'object' || Array.isArray(ingredient)) {
+        errors.push(`${label} must be an object`);
+        return;
+      }
+
+      const { name: ingredientName, quantity, unit } = ingredient;
+
+      if (!isNonEmptyString(ingredientName) || ingredientName.trim().length < INGREDIENT_MIN) {
+        errors.push(`${label}.name must be a string of at least ${INGREDIENT_MIN} characters`);
+      }
+
+      if (
+        quantity !== null &&
+        !(typeof quantity === 'number' && Number.isFinite(quantity) && quantity > 0)
+      ) {
+        errors.push(`${label}.quantity must be a positive number or null`);
+      }
+
+      if (unit !== null && !isNonEmptyString(unit)) {
+        errors.push(`${label}.unit must be a non-empty string or null`);
+      }
+
+      if (quantity === null && unit !== null) {
+        errors.push(`${label}.unit must be null when quantity is null`);
+      } else if (quantity !== null && unit === null) {
+        errors.push(`${label}.unit is required when quantity is set`);
+      }
+    });
   }
 
   if (errors.length > 0) {

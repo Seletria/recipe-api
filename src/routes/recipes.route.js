@@ -41,7 +41,7 @@ router.post('/', validateRecipe, (req, res) => {
     category: category.trim(),
     duration,
     difficulty,
-    ingredients: ingredients.map((i) => i.trim()),
+    ingredients: normalizeIngredients(ingredients),
     createdAt: new Date().toISOString(),
   }
 
@@ -68,7 +68,7 @@ router.put('/:id', validateRecipe, (req, res) => {
     category: category.trim(),
     duration,
     difficulty,
-    ingredients: ingredients.map((i) => i.trim()),
+    ingredients: normalizeIngredients(ingredients),
     updatedAt: new Date().toISOString(),
   }
 

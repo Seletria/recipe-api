@@ -104,7 +104,11 @@ recipe-api/
   "category": "Kahvaltı",
   "duration": 20,
   "difficulty": "easy",
-  "ingredients": ["2 adet domates", "3 adet yumurta", "Tuz"],
+  "ingredients": [
+    { "name": "domates", "quantity": 2, "unit": "adet" },
+    { "name": "yumurta", "quantity": 3, "unit": "adet" },
+    { "name": "Tuz", "quantity": null, "unit": null }
+  ],
   "createdAt": "2026-12-13T00:00:00Z"
 }
 ```
@@ -150,7 +154,11 @@ Response:
   "category": "Kahvaltı",
   "duration": 20,
   "difficulty": "easy",
-  "ingredients": ["2 adet domates", "3 adet yumurta", "Tuz"]
+  "ingredients": [
+    { "name": "domates", "quantity": 2, "unit": "adet" },
+    { "name": "yumurta", "quantity": 3, "unit": "adet" },
+    { "name": "Tuz", "quantity": null, "unit": null }
+  ]
 }
 ```
 
@@ -162,7 +170,7 @@ Validation rules:
 | `category`    | Required, not empty                                            |
 | `duration`    | Required, positive integer (minutes)                           |
 | `difficulty`  | Required, one of `easy`, `medium`, `hard`                      |
-| `ingredients` | Required, non-empty array of strings, each at least 2 characters |
+| `ingredients` | Required, non-empty array of objects: `name` (string, at least 2 characters), `quantity` (positive number or `null`) and `unit` (non-empty string or `null`). `unit` is required when `quantity` is set and must be `null` when `quantity` is `null`. |
 
 Any `id` or `createdAt` in the request body is ignored.
 
@@ -222,7 +230,7 @@ Create a recipe:
 ```bash
 curl -X POST http://localhost:3000/recipes \
   -H "Content-Type: application/json" \
-  -d '{"name":"Mercimek Çorbası","category":"Çorba","duration":40,"difficulty":"easy","ingredients":["1 su bardağı kırmızı mercimek","1 adet soğan","Tuz"]}'
+  -d '{"name":"Mercimek Çorbası","category":"Çorba","duration":40,"difficulty":"easy","ingredients":[{"name":"kırmızı mercimek","quantity":1,"unit":"su bardağı"},{"name":"soğan","quantity":1,"unit":"adet"},{"name":"Tuz","quantity":null,"unit":null}]}'
 ```
 
 Update a recipe:
@@ -230,7 +238,7 @@ Update a recipe:
 ```bash
 curl -X PUT http://localhost:3000/recipes/1 \
   -H "Content-Type: application/json" \
-  -d '{"name":"Menemen","category":"Kahvaltı","duration":25,"difficulty":"medium","ingredients":["2 adet domates","3 adet yumurta","Tuz"]}'
+  -d '{"name":"Menemen","category":"Kahvaltı","duration":25,"difficulty":"medium","ingredients":[{"name":"domates","quantity":2,"unit":"adet"},{"name":"yumurta","quantity":3,"unit":"adet"},{"name":"Tuz","quantity":null,"unit":null}]}'
 ```
 
 Delete a recipe (`-i` shows the `204` status):
