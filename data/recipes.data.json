@@ -9,22 +9,22 @@
       {
         "name": "zeytinyağı",
         "quantity": 2,
-        "unit": "yemek kaşığı"
+        "unit": "TABLESPOON"
       },
       {
         "name": "yeşil biber",
         "quantity": 2,
-        "unit": "adet"
+        "unit": "PIECE"
       },
       {
         "name": "domates",
         "quantity": 2,
-        "unit": "adet"
+        "unit": "PIECE"
       },
       {
         "name": "yumurta",
         "quantity": 3,
-        "unit": "adet"
+        "unit": "PIECE"
       },
       {
         "name": "Tuz",
@@ -49,27 +49,27 @@
       {
         "name": "tavuk but",
         "quantity": 4,
-        "unit": "adet"
+        "unit": "PIECE"
       },
       {
         "name": "zeytinyağı",
         "quantity": 2,
-        "unit": "yemek kaşığı"
+        "unit": "TABLESPOON"
       },
       {
         "name": "yoğurt",
         "quantity": 1,
-        "unit": "yemek kaşığı"
+        "unit": "TABLESPOON"
       },
       {
         "name": "sarımsak",
         "quantity": 2,
-        "unit": "diş"
+        "unit": "CLOVE"
       },
       {
         "name": "kırmızı toz biber",
         "quantity": 1,
-        "unit": "tatlı kaşığı"
+        "unit": "TEASPOON"
       },
       {
         "name": "Tuz",
@@ -94,17 +94,17 @@
       {
         "name": "ince bulgur",
         "quantity": 1,
-        "unit": "su bardağı"
+        "unit": "CUP"
       },
       {
         "name": "kıyma",
         "quantity": 250,
-        "unit": "gr"
+        "unit": "GRAM"
       },
       {
         "name": "soğan",
         "quantity": 1,
-        "unit": "adet"
+        "unit": "PIECE"
       },
       {
         "name": "Tuz",
@@ -124,22 +124,22 @@
       {
         "name": "kırmızı mercimek",
         "quantity": 1,
-        "unit": "su bardağı"
+        "unit": "CUP"
       },
       {
         "name": "soğan",
         "quantity": 1,
-        "unit": "adet"
+        "unit": "PIECE"
       },
       {
         "name": "havuç",
         "quantity": 1,
-        "unit": "adet"
+        "unit": "PIECE"
       },
       {
         "name": "tereyağı",
         "quantity": 1,
-        "unit": "yemek kaşığı"
+        "unit": "TABLESPOON"
       },
       {
         "name": "Tuz",

@@ -105,15 +105,30 @@ recipe-api/
   "duration": 20,
   "difficulty": "easy",
   "ingredients": [
-    { "name": "domates", "quantity": 2, "unit": "adet" },
-    { "name": "yumurta", "quantity": 3, "unit": "adet" },
-    { "name": "Tuz", "quantity": null, "unit": null }
+    { "name": "domates", "quantity": 2, "unit": "PIECE", "unitLabel": "adet" },
+    { "name": "yumurta", "quantity": 3, "unit": "PIECE", "unitLabel": "adet" },
+    { "name": "Tuz", "quantity": null, "unit": null, "unitLabel": null }
   ],
   "createdAt": "2026-12-13T00:00:00Z"
 }
 ```
 
 `id` and `createdAt` are set by the server. Recipes that were updated also have an `updatedAt` field.
+
+`unit` is stored as an enum key. GET responses also include a `unitLabel` field with the Turkish label of that unit.
+
+### Ingredient units
+
+| Enum key     | Turkish label  |
+| ------------ | -------------- |
+| `TABLESPOON` | `yemek kaşığı` |
+| `TEASPOON`   | `tatlı kaşığı` |
+| `CUP`        | `su bardağı`   |
+| `PIECE`      | `adet`         |
+| `CLOVE`      | `diş`          |
+| `GRAM`       | `gr`           |
+
+Requests may send either the enum key or its Turkish label; the API always stores and returns the enum key. Use `null` for ingredients without a measured unit (for example salt).
 
 ### List recipes
 
@@ -155,8 +170,8 @@ Response:
   "duration": 20,
   "difficulty": "easy",
   "ingredients": [
-    { "name": "domates", "quantity": 2, "unit": "adet" },
-    { "name": "yumurta", "quantity": 3, "unit": "adet" },
+    { "name": "domates", "quantity": 2, "unit": "PIECE" },
+    { "name": "yumurta", "quantity": 3, "unit": "PIECE" },
     { "name": "Tuz", "quantity": null, "unit": null }
   ]
 }
@@ -170,7 +185,7 @@ Validation rules:
 | `category`    | Required, not empty                                            |
 | `duration`    | Required, positive integer (minutes)                           |
 | `difficulty`  | Required, one of `easy`, `medium`, `hard`                      |
-| `ingredients` | Required, non-empty array of objects: `name` (string, at least 2 characters), `quantity` (positive number or `null`) and `unit` (non-empty string or `null`). `unit` is required when `quantity` is set and must be `null` when `quantity` is `null`. |
+| `ingredients` | Required, non-empty array of objects: `name` (string, at least 2 characters), `quantity` (positive number or `null`) and `unit` (an enum key or its Turkish label, or `null`). `unit` is required when `quantity` is set and must be `null` when `quantity` is `null`. Allowed values are listed in [Ingredient units](#ingredient-units). |
 
 Any `id` or `createdAt` in the request body is ignored.
 
@@ -230,7 +245,7 @@ Create a recipe:
 ```bash
 curl -X POST http://localhost:3000/recipes \
   -H "Content-Type: application/json" \
-  -d '{"name":"Mercimek Çorbası","category":"Çorba","duration":40,"difficulty":"easy","ingredients":[{"name":"kırmızı mercimek","quantity":1,"unit":"su bardağı"},{"name":"soğan","quantity":1,"unit":"adet"},{"name":"Tuz","quantity":null,"unit":null}]}'
+  -d '{"name":"Mercimek Çorbası","category":"Çorba","duration":40,"difficulty":"easy","ingredients":[{"name":"kırmızı mercimek","quantity":1,"unit":"CUP"},{"name":"soğan","quantity":1,"unit":"PIECE"},{"name":"Tuz","quantity":null,"unit":null}]}'
 ```
 
 Update a recipe:
@@ -238,7 +253,7 @@ Update a recipe:
 ```bash
 curl -X PUT http://localhost:3000/recipes/1 \
   -H "Content-Type: application/json" \
-  -d '{"name":"Menemen","category":"Kahvaltı","duration":25,"difficulty":"medium","ingredients":[{"name":"domates","quantity":2,"unit":"adet"},{"name":"yumurta","quantity":3,"unit":"adet"},{"name":"Tuz","quantity":null,"unit":null}]}'
+  -d '{"name":"Menemen","category":"Kahvaltı","duration":25,"difficulty":"medium","ingredients":[{"name":"domates","quantity":2,"unit":"PIECE"},{"name":"yumurta","quantity":3,"unit":"PIECE"},{"name":"Tuz","quantity":null,"unit":null}]}'
 ```
 
 Delete a recipe (`-i` shows the `204` status):

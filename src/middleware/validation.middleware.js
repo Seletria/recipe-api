@@ -1,3 +1,5 @@
+const { UNIT_KEYS, toUnitKey } = require('../recipes.enum');
+
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
 const NAME_MIN = 2;
 const NAME_MAX = 50;
@@ -57,12 +59,12 @@ function validateRecipe(req, res, next) {
 
       if (unit !== null && !isNonEmptyString(unit)) {
         errors.push(`${label}.unit must be a non-empty string or null`);
-      }
-
-      if (quantity === null && unit !== null) {
+      } else if (quantity === null && unit !== null) {
         errors.push(`${label}.unit must be null when quantity is null`);
       } else if (quantity !== null && unit === null) {
         errors.push(`${label}.unit is required when quantity is set`);
+      } else if (quantity !== null && toUnitKey(unit) === null) {
+        errors.push(`${label}.unit must be one of: ${UNIT_KEYS.join(', ')}`);
       }
     });
   }
