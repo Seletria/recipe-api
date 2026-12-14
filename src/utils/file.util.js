@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const dataPath = path.join(__dirname, '..', '..', 'data', 'recipes.json');
+const dataPath = path.join(__dirname, '..', '..', 'data', 'recipes.data.json');
 
 function readRecipes() {
   if (!fs.existsSync(dataPath)) {

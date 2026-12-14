@@ -63,18 +63,18 @@ You should get `{"message":"Recipe api is running"}`.
 ```
 recipe-api/
 ├── src/
-│   ├── app.js                  # Express app: middleware and routes
-│   ├── server.js               # Starts the server
+│   ├── app.js                           # Express app: middleware and routes
+│   ├── server.js                        # Starts the server
 │   ├── routes/
-│   │   └── recipes.js          # /recipes endpoints
+│   │   └── recipes.route.js             # /recipes endpoints
 │   ├── middleware/
-│   │   ├── logger.js           # Logs every request
-│   │   ├── validation.js       # Validates POST and PUT bodies
-│   │   └── errorHandler.js     # Central error handler
+│   │   ├── logger.middleware.js         # Logs every request
+│   │   ├── validation.middleware.js     # Validates POST and PUT bodies
+│   │   └── errorHandler.middleware.js   # Central error handler
 │   └── utils/
-│       └── file.js             # Reads and writes the JSON file
+│       └── file.util.js                 # Reads and writes the JSON file
 ├── data/
-│   └── recipes.json            # Recipe data
+│   └── recipes.data.json                # Recipe data
 ├── .gitignore
 ├── package.json
 └── README.md
@@ -239,7 +239,7 @@ curl -i -X DELETE http://localhost:3000/recipes/1
 
 ## Notes
 
-- Recipes are saved in `data/recipes.json`. Changes made through the API are written to this file.
+- Recipes are saved in `data/recipes.data.json`. Changes made through the API are written to this file.
 - Every request is logged to the console with its status code and duration, for example `[OK] 200 GET /recipes 3ms`.
 
 ## Known limitations and possible improvements

@@ -1,8 +1,8 @@
 const express = require('express');
 const app = express();
-const logger = require('./middleware/logger');
-const recipesRouter = require('./routes/recipes');
-const errorHandler = require('./middleware/errorHandler');
+const logger = require('./middleware/logger.middleware');
+const recipesRouter = require('./routes/recipes.route');
+const errorHandler = require('./middleware/errorHandler.middleware');
 
 app.use(express.json());
 app.use(logger);

@@ -1,6 +1,6 @@
 const express = require('express');
-const { readRecipes, writeRecipes } = require('../utils/file');
-const validateRecipe = require('../middleware/validation');
+const { readRecipes, writeRecipes } = require('../utils/file.util');
+const validateRecipe = require('../middleware/validation.middleware');
 const router = express.Router();
 
 const DEFAULT_PAGE = 1;
