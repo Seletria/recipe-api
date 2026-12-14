@@ -28,8 +28,15 @@ function parsePagination(query) {
 }
 
 router.get('/', (req, res) => {
-  const { category, difficulty, ingredient, search } = req.query;
+  const { category, difficulty, ingredient, search, maxDuration } = req.query;
   const { page, limit, errors } = parsePagination(req.query);
+
+  if (maxDuration !== undefined) {
+    const max = Number(maxDuration);
+    if (!Number.isInteger(max) || max < 1) {
+      errors.push('maxDuration must be a positive integer');
+    }
+  }
 
   if (errors.length > 0) {
     return res.status(400).json({ error: 'Validation failed', details: errors });
@@ -53,6 +60,11 @@ router.get('/', (req, res) => {
   if (search) {
     const term = normalize(search);
     recipes = recipes.filter((r) => normalize(r.name).includes(term));
+  }
+
+  if (maxDuration) {
+    const max = Number(maxDuration);
+    recipes = recipes.filter((r) => r.duration <= max);
   }
 
   const total = recipes.length;
