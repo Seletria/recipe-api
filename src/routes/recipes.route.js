@@ -2,6 +2,7 @@ const express = require('express');
 const { readRecipes, writeRecipes } = require('../utils/file.util');
 const { applyRecipeFilters } = require('../utils/recipe-filters.util');
 const { parseListQuery, paginate } = require('../utils/pagination.util');
+const { enrichRecipe } = require('../recipes.enum');
 const validateRecipe = require('../middleware/validation.middleware');
 const router = express.Router();
 
@@ -15,7 +16,7 @@ router.get('/', (req, res) => {
   const filtered = applyRecipeFilters(readRecipes(), req.query);
   const { data, meta } = paginate(filtered, page, limit);
 
-  res.json({ data, meta });
+  res.json({ data: data.map(enrichRecipe), meta });
 });
 
 router.get('/:id', (req, res) => {
@@ -28,7 +29,7 @@ router.get('/:id', (req, res) => {
     return res.status(404).json({ error: 'Recipe not found' });
   }
 
-  res.json(recipe);
+  res.json(enrichRecipe(recipe));
 });
 
 router.post('/', validateRecipe, (req, res) => {

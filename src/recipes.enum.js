@@ -48,4 +48,16 @@ function getUnitLabel(unit) {
   return isUnitKey(unit) ? UNIT[unit] : null;
 }
 
-module.exports = { UNIT, UNIT_KEYS, isUnitKey, toUnitKey, getUnitLabel };
+// Adds the Turkish label of each unit to the response without changing the
+// stored enum value.
+function enrichRecipe(recipe) {
+  return {
+    ...recipe,
+    ingredients: recipe.ingredients.map((ingredient) => ({
+      ...ingredient,
+      unitLabel: getUnitLabel(ingredient.unit),
+    })),
+  };
+}
+
+module.exports = { UNIT, UNIT_KEYS, isUnitKey, toUnitKey, getUnitLabel, enrichRecipe };
