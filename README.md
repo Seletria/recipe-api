@@ -1,101 +1,146 @@
 # Recipe API
 
-Node.js + Express ile yazılmış basit bir tarif (recipe) API'si. Tarifler `data/recipes.json` dosyasında saklanır.
+A small REST API for managing recipes, built with Node.js and Express. Recipes are stored in a JSON file, so no database is needed.
 
-## Kurulum
+## Features
 
-Proje adım adım şu şekilde oluşturuldu:
+- Full CRUD for recipes (create, read, update, delete)
+- Filtering and search by category, difficulty, ingredient, name and maximum duration
+- Pagination
+- Request validation with clear error messages
+- Persistent storage in a JSON file using the `fs` module
+- Request logging and centralized error handling
 
-1. Proje klasörünü oluşturup içine girdik:
+## Tech stack
 
-   ```bash
-   mkdir recipy_api
-   cd recipy_api
-   ```
+- Node.js (18.11 or later)
+- Express 5
+- dotenv
 
-2. Node projesini başlattık:
+## Getting started
 
-   ```bash
-   npm init -y
-   ```
+### Prerequisites
 
-3. Express'i ekledik:
+- [Node.js](https://nodejs.org/) 18.11 or later (needed for `node --watch`)
+- npm (comes with Node.js)
 
-   ```bash
-   npm i express
-   ```
+### Installation
 
-4. `.env` desteği için dotenv'i ekledik:
+```bash
+git clone https://github.com/Seletria/recipe-api.git
+cd recipe-api
+npm install
+```
 
-   ```bash
-   npm i dotenv
-   ```
+### Configuration (optional)
 
-5. Proje yapısını oluşturduk:
+The server runs on port `3000` by default. To use a different port, create a `.env` file in the project root:
 
-   ```
-   src/
-     app.js
-     server.js
-     routes/recipes.js
-     middleware/logger.js
-     middleware/validation.js
-     utils/file.js
-   data/
-     recipes.json
-   ```
+```
+PORT=3000
+```
 
-6. `.env` dosyasına port bilgisini ekledik:
+The `.env` file is not committed to Git.
 
-   ```
-   PORT=3000
-   ```
-
-## Çalıştırma
+### Running the server
 
 ```bash
 npm start
 ```
 
-Geliştirme sırasında otomatik yeniden başlatma için:
+For development, `npm run dev` restarts the server automatically when a file changes.
+
+The API is now available at `http://localhost:3000`. To check that it works:
 
 ```bash
-npm run dev
+curl http://localhost:3000/
 ```
 
-Sunucu varsayılan olarak `http://localhost:3000` adresinde çalışır.
+You should get `{"message":"Recipe api is running"}`.
 
-## Endpoint'ler
+## Project structure
 
-| Metot  | Yol            | Açıklama                          |
-| ------ | -------------- | --------------------------------- |
-| GET    | `/`            | API'nin çalıştığını kontrol eder  |
-| GET    | `/recipes`     | Tarifleri listeler (filtre + sayfalama) |
-| GET    | `/recipes/:id` | Tek bir tarifi getirir            |
-| POST   | `/recipes`     | Yeni tarif ekler                  |
-| PUT    | `/recipes/:id` | Tarifi günceller                  |
-| DELETE | `/recipes/:id` | Tarifi siler                      |
+```
+recipe-api/
+├── src/
+│   ├── app.js                  # Express app: middleware and routes
+│   ├── server.js               # Starts the server
+│   ├── routes/
+│   │   └── recipes.js          # /recipes endpoints
+│   ├── middleware/
+│   │   ├── logger.js           # Logs every request
+│   │   ├── validation.js       # Validates POST and PUT bodies
+│   │   └── errorHandler.js     # Central error handler
+│   └── utils/
+│       └── file.js             # Reads and writes the JSON file
+├── data/
+│   └── recipes.json            # Recipe data
+├── .gitignore
+├── package.json
+└── README.md
+```
 
-### Listeleme filtresi
+## API reference
 
-`GET /recipes?category=Kahvaltı&difficulty=easy&ingredient=domates&search=menemen&page=1&limit=10`
+### Endpoints
 
-- `category`, `ingredient`, `search`: büyük/küçük harf duyarsız arama
-- `difficulty`: `easy`, `medium`, `hard`
-- `page` / `limit`: sayfalama (`limit` en fazla 100)
+| Method | Path            | Description                              | Success status |
+| ------ | --------------- | ---------------------------------------- | -------------- |
+| GET    | `/`             | Health check                             | 200            |
+| GET    | `/recipes`      | List recipes (with filtering and paging) | 200            |
+| GET    | `/recipes/:id`  | Get one recipe                           | 200            |
+| POST   | `/recipes`      | Create a recipe                          | 201            |
+| PUT    | `/recipes/:id`  | Replace a recipe                         | 200            |
+| DELETE | `/recipes/:id`  | Delete a recipe                          | 204            |
 
-Yanıt:
+### The recipe object
 
 ```json
 {
-  "data": [],
-  "meta": { "page": 1, "limit": 10, "total": 0, "totalPages": 0 }
+  "id": 1,
+  "name": "Menemen",
+  "category": "Kahvaltı",
+  "duration": 20,
+  "difficulty": "easy",
+  "ingredients": ["2 adet domates", "3 adet yumurta", "Tuz"],
+  "createdAt": "2026-12-13T00:00:00Z"
 }
 ```
 
-### Yeni tarif ekleme
+`id` and `createdAt` are set by the server. Recipes that were updated also have an `updatedAt` field.
 
-`POST /recipes`
+### List recipes
+
+`GET /recipes`
+
+All query parameters are optional and can be combined. A recipe must match all of the filters you give.
+
+| Parameter     | Description                                                             |
+| ------------- | ----------------------------------------------------------------------- |
+| `category`    | Exact match, not case sensitive (for example `ana yemek`)               |
+| `difficulty`  | `easy`, `medium` or `hard`                                              |
+| `ingredient`  | Recipes with an ingredient that contains this text (not case sensitive) |
+| `search`      | Recipes whose name contains this text (not case sensitive)              |
+| `maxDuration` | Recipes that take this many minutes or less (positive integer)          |
+| `page`        | Page number, starting at 1 (default `1`)                                |
+| `limit`       | Recipes per page, from 1 to 100 (default `10`)                          |
+
+Filters are applied first, then the result is split into pages. Text matching handles Turkish letters correctly (for example `İÇLİ` matches `içli`).
+
+Response:
+
+```json
+{
+  "data": [ { "id": 1, "name": "Menemen" } ],
+  "meta": { "page": 1, "limit": 10, "total": 1, "totalPages": 1 }
+}
+```
+
+`meta.total` is the number of recipes after filtering. If nothing matches, `data` is an empty array and the status is still `200`.
+
+### Create and update recipes
+
+`POST /recipes` creates a recipe. `PUT /recipes/:id` replaces a recipe, so all fields must be sent. The `id` and `createdAt` of the existing recipe are kept, and `updatedAt` is set.
 
 ```json
 {
@@ -107,12 +152,100 @@ Yanıt:
 }
 ```
 
-- `name`: 2-50 karakter
-- `duration`: pozitif tam sayı (dakika)
-- `difficulty`: `easy` | `medium` | `hard`
-- `ingredients`: en az 1 elemanlı string dizisi
+Validation rules:
 
-## Notlar
+| Field         | Rule                                                           |
+| ------------- | -------------------------------------------------------------- |
+| `name`        | Required, 2 to 50 characters (spaces at the ends are ignored)  |
+| `category`    | Required, not empty                                            |
+| `duration`    | Required, positive integer (minutes)                           |
+| `difficulty`  | Required, one of `easy`, `medium`, `hard`                      |
+| `ingredients` | Required, non-empty array of strings, each at least 2 characters |
 
-- `.env` ve `node_modules/` git'e dahil edilmez.
-- Tüm istekler `src/middleware/logger.js` ile konsola loglanır.
+Any `id` or `createdAt` in the request body is ignored.
+
+### Status codes and errors
+
+| Status | When                                                              |
+| ------ | ----------------------------------------------------------------- |
+| 200    | Successful read or update                                         |
+| 201    | Recipe created                                                    |
+| 204    | Recipe deleted (no response body)                                 |
+| 400    | Invalid body (validation failed or malformed JSON) or invalid query parameter |
+| 404    | Recipe or route not found                                         |
+| 500    | Unexpected server error                                           |
+
+All errors are returned as JSON.
+
+```json
+{ "error": "Recipe not found" }
+```
+
+Validation errors list every problem at once:
+
+```json
+{
+  "error": "Validation failed",
+  "details": [
+    "name must be between 2 and 50 characters",
+    "difficulty must be one of: easy, medium, hard"
+  ]
+}
+```
+
+Other error messages: `Route not found`, `Invalid JSON body`, `Internal server error`.
+
+## Example requests
+
+List easy recipes that take 40 minutes or less:
+
+```bash
+curl "http://localhost:3000/recipes?difficulty=easy&maxDuration=40"
+```
+
+Search with Turkish characters (use `--data-urlencode` so the letters are encoded correctly):
+
+```bash
+curl -G http://localhost:3000/recipes --data-urlencode "search=içli"
+```
+
+Get one recipe:
+
+```bash
+curl http://localhost:3000/recipes/1
+```
+
+Create a recipe:
+
+```bash
+curl -X POST http://localhost:3000/recipes \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Mercimek Çorbası","category":"Çorba","duration":40,"difficulty":"easy","ingredients":["1 su bardağı kırmızı mercimek","1 adet soğan","Tuz"]}'
+```
+
+Update a recipe:
+
+```bash
+curl -X PUT http://localhost:3000/recipes/1 \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Menemen","category":"Kahvaltı","duration":25,"difficulty":"medium","ingredients":["2 adet domates","3 adet yumurta","Tuz"]}'
+```
+
+Delete a recipe (`-i` shows the `204` status):
+
+```bash
+curl -i -X DELETE http://localhost:3000/recipes/1
+```
+
+## Notes
+
+- Recipes are saved in `data/recipes.json`. Changes made through the API are written to this file.
+- Every request is logged to the console with its status code and duration, for example `[OK] 200 GET /recipes 3ms`.
+
+## Known limitations and possible improvements
+
+- **Id reuse:** new ids are the highest existing id plus one. If the recipe with the highest id is deleted, the next new recipe gets that id again.
+- **File storage:** the JSON file is read and written synchronously, and there is no locking, so it is not meant for many users at the same time. A database would be the next step.
+- **Invalid `difficulty` filter:** `?difficulty=super` returns an empty list instead of an error.
+- **Ingredients are plain text:** a structured format with `name`, `quantity` and `unit` would allow better searching.
+- **No automated tests or authentication yet.** The split between `app.js` and `server.js` makes it easy to add tests with a tool like Jest and Supertest.
