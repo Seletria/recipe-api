@@ -72,7 +72,9 @@ recipe-api/
 │   │   ├── validation.middleware.js     # Validates POST and PUT bodies
 │   │   └── errorHandler.middleware.js   # Central error handler
 │   └── utils/
-│       └── file.util.js                 # Reads and writes the JSON file
+│       ├── file.util.js                 # Reads and writes the JSON file
+│       ├── pagination.util.js           # Parses paging and paginates results
+│       └── recipe-filters.util.js       # Applies recipe list filters
 ├── data/
 │   └── recipes.data.json                # Recipe data
 ├── .gitignore

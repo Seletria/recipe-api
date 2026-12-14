@@ -1,78 +1,21 @@
 const express = require('express');
 const { readRecipes, writeRecipes } = require('../utils/file.util');
+const { applyRecipeFilters } = require('../utils/recipe-filters.util');
+const { parseListQuery, paginate } = require('../utils/pagination.util');
 const validateRecipe = require('../middleware/validation.middleware');
 const router = express.Router();
 
-const DEFAULT_PAGE = 1;
-const DEFAULT_LIMIT = 10;
-const MAX_LIMIT = 100;
-
-function normalize(text) {
-  return String(text).toLocaleLowerCase('tr-TR').trim();
-}
-
-function parsePagination(query) {
-  const page = query.page === undefined ? DEFAULT_PAGE : Number(query.page);
-  const limit = query.limit === undefined ? DEFAULT_LIMIT : Number(query.limit);
-  const errors = [];
-
-  if (!Number.isInteger(page) || page < 1) {
-    errors.push('page must be a positive integer');
-  }
-
-  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) {
-    errors.push(`limit must be an integer between 1 and ${MAX_LIMIT}`);
-  }
-
-  return { page, limit, errors };
-}
-
 router.get('/', (req, res) => {
-  const { category, difficulty, ingredient, search, maxDuration } = req.query;
-  const { page, limit, errors } = parsePagination(req.query);
-
-  if (maxDuration !== undefined) {
-    const max = Number(maxDuration);
-    if (!Number.isInteger(max) || max < 1) {
-      errors.push('maxDuration must be a positive integer');
-    }
-  }
+  const { page, limit, errors } = parseListQuery(req.query);
 
   if (errors.length > 0) {
     return res.status(400).json({ error: 'Validation failed', details: errors });
   }
 
-  let recipes = readRecipes();
+  const filtered = applyRecipeFilters(readRecipes(), req.query);
+  const { data, meta } = paginate(filtered, page, limit);
 
-  if (category) {
-    recipes = recipes.filter((r) => normalize(r.category) === normalize(category));
-  }
-
-  if (difficulty) {
-    recipes = recipes.filter((r) => r.difficulty === String(difficulty).toLowerCase());
-  }
-
-  if (ingredient) {
-    const term = normalize(ingredient);
-    recipes = recipes.filter((r) => r.ingredients.some((i) => normalize(i).includes(term)));
-  }
-
-  if (search) {
-    const term = normalize(search);
-    recipes = recipes.filter((r) => normalize(r.name).includes(term));
-  }
-
-  if (maxDuration) {
-    const max = Number(maxDuration);
-    recipes = recipes.filter((r) => r.duration <= max);
-  }
-
-  const total = recipes.length;
-  const totalPages = Math.ceil(total / limit);
-  const start = (page - 1) * limit;
-  const data = recipes.slice(start, start + limit);
-
-  res.json({ data, meta: { page, limit, total, totalPages } });
+  res.json({ data, meta });
 });
 
 router.get('/:id', (req, res) => {
