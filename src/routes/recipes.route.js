@@ -2,7 +2,7 @@ const express = require('express');
 const { readRecipes, writeRecipes } = require('../utils/file.util');
 const { applyRecipeFilters } = require('../utils/recipe-filters.util');
 const { parseListQuery, paginate } = require('../utils/pagination.util');
-const { enrichRecipe } = require('../recipes.enum');
+const { enrichRecipe, toUnitKey } = require('../recipes.enum');
 const validateRecipe = require('../middleware/validation.middleware');
 const router = express.Router();
 
@@ -93,5 +93,13 @@ router.delete('/:id', (req, res) => {
 
   res.status(204).send();
 });
+
+function normalizeIngredients(ingredients) {
+  return ingredients.map(({ name, quantity, unit }) => ({
+    name: name.trim(),
+    quantity,
+    unit: unit === null ? null : toUnitKey(unit),
+  }));
+}
 
 module.exports = router;
