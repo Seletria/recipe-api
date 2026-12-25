@@ -1,4 +1,4 @@
-// Ingredient units. The keys are stored in data/recipes.json; the values are
+// Ingredient units. The keys are stored in data/recipes.data.json; the values are
 // the Turkish labels that are added to GET responses (as `unitLabel`).
 const UNIT = Object.freeze({
   TABLESPOON: 'yemek kaşığı',

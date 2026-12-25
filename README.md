@@ -272,5 +272,4 @@ curl -i -X DELETE http://localhost:3000/recipes/1
 - **Id reuse:** new ids are the highest existing id plus one. If the recipe with the highest id is deleted, the next new recipe gets that id again.
 - **File storage:** the JSON file is read and written synchronously, and there is no locking, so it is not meant for many users at the same time. A database would be the next step.
 - **Invalid `difficulty` filter:** `?difficulty=super` returns an empty list instead of an error.
-- **Ingredients are plain text:** a structured format with `name`, `quantity` and `unit` would allow better searching.
 - **No automated tests or authentication yet.** The split between `app.js` and `server.js` makes it easy to add tests with a tool like Jest and Supertest.
