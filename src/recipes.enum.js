@@ -7,6 +7,7 @@ const UNIT = Object.freeze({
   PIECE: 'adet',
   CLOVE: 'diş',
   GRAM: 'gr',
+  PACK: 'paket',
 });
 
 const UNIT_KEYS = Object.freeze(Object.keys(UNIT));
